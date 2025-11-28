@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= typeof title !== 'undefined' ? title : 'Historial de Compras' %> - Tienda de Tenis</title>
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+  <%- include('../partials/navbar') %>
+  <%- include('../partials/messages') %>
+  
+  <main class="container">
+    <h1>Historial de Compras</h1>
+    
+    <% if (!ordenes || ordenes.length === 0) { %>
+      <div class="empty-state">
+        <p>Aún no has realizado ninguna compra</p>
+        <a href="/products" class="btn-primary">Ver Productos</a>
+      </div>
+    <% } else { %>
+      <div class="orders-list">
+        <% ordenes.forEach(orden => { %>
+          <div class="order-card">
+            <div class="order-header">
+              <div>
+                <h3>Orden #<%= orden.id %></h3>
+                <p class="order-date">
+                  <%= new Date(orden.fecha_compra).toLocaleString('es-MX', {
+                    year: 'numeric',
+                    month: 'long',
+                    day: 'numeric',
+                    hour: '2-digit',
+                    minute: '2-digit'
+                  }) %>
+                </p>
+              </div>
+              <div class="order-total">
+                <p>Total:</p>
+                <p class="price">$<%= parseFloat(orden.total).toFixed(2) %></p>
+              </div>
+            </div>
+            
+            <div class="order-body">
+              <!-- Esta columna 'productos' no existe en la tabla ordenes,
+                   así que probablemente saldrá vacía (no truena, solo queda en blanco).
+                   Puedes dejar el texto así o quitar la línea si quieres. -->
+              <p><strong>Productos:</strong> Ver en ticket</p>
+            </div>
+            
+            <div class="order-actions">
+              <a href="/orders/ticket/<%= orden.id %>" class="btn-secondary">
+                Ver Ticket
+              </a>
+              <a href="/orders/ticket/<%= orden.id %>/pdf" class="btn-primary">
+                Descargar PDF
+              </a>
+            </div>
+          </div>
+        <% }) %>
+      </div>
+    <% } %>
+  </main>
+  
+  <%- include('../partials/footer') %>
+</body>
+</html>

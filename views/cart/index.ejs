@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %> - Tienda de Tenis</title>
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+  <%- include('../partials/navbar') %>
+  <%- include('../partials/messages') %>
+  
+  <main class="container">
+    <h1>Carrito de Compras</h1>
+    
+    <% if (!cart || cart.length === 0) { %>
+      <div class="empty-cart">
+        <p>Tu carrito está vacío</p>
+        <a href="/products" class="btn-primary">Ver Productos</a>
+      </div>
+    <% } else { %>
+      <div class="cart-container">
+        <div class="cart-items">
+          <% cart.forEach(item => { %>
+            <div class="cart-item" data-id="<%= item.id %>">
+              <img src="/images/productos/<%= item.imagen %>" 
+                   alt="<%= item.nombre %>"
+                   onerror="this.src='/images/productos/placeholder.jpg'">
+              
+              <div class="cart-item-info">
+                <h3><%= item.nombre %></h3>
+                <p class="cart-item-precio">$<%= parseFloat(item.precio).toFixed(2) %></p>
+              </div>
+              
+              <div class="cart-item-cantidad">
+                <button onclick="updateCartQuantity(<%= item.id %>, <%= item.cantidad - 1 %>)">-</button>
+                <input type="number" 
+                       value="<%= item.cantidad %>" 
+                       min="1"
+                       onchange="updateCartQuantity(<%= item.id %>, this.value)">
+                <button onclick="updateCartQuantity(<%= item.id %>, <%= item.cantidad + 1 %>)">+</button>
+              </div>
+              
+              <div class="cart-item-subtotal">
+                <p>$<span id="subtotal-<%= item.id %>"><%= (parseFloat(item.precio) * item.cantidad).toFixed(2) %></span></p>
+              </div>
+              
+              <button class="btn-remove" onclick="removeFromCart(<%= item.id %>)">
+                ✕
+              </button>
+            </div>
+          <% }) %>
+        </div>
+        
+        <div class="cart-summary">
+          <h2>Resumen de Compra</h2>
+          
+          <div class="summary-row">
+            <span>Subtotal:</span>
+            <span id="cart-total">$<%= cart.reduce((sum, item) => sum + (parseFloat(item.precio) * item.cantidad), 0).toFixed(2) %></span>
+          </div>
+          
+          <div class="summary-row">
+            <span>Envío:</span>
+            <span>Gratis</span>
+          </div>
+          
+          <hr>
+          
+          <div class="summary-row total">
+            <span>Total:</span>
+            <span id="cart-total-final">$<%= cart.reduce((sum, item) => sum + (parseFloat(item.precio) * item.cantidad), 0).toFixed(2) %></span>
+          </div>
+          
+          <% if (user) { %>
+            <form action="/orders/checkout" method="POST">
+              <button type="submit" class="btn-primary btn-block">
+                Realizar Compra
+              </button>
+            </form>
+          <% } else { %>
+            <p class="login-message">Debes iniciar sesión para comprar</p>
+            <a href="/auth/login" class="btn-primary btn-block">Iniciar Sesión</a>
+          <% } %>
+          
+          <a href="/products" class="btn-secondary btn-block">
+            Seguir Comprando
+          </a>
+        </div>
+      </div>
+    <% } %>
+  </main>
+  
+  <%- include('../partials/footer') %>
+  
+  <script src="/js/main.js"></script>
+  <script src="/js/cart.js"></script>
+</body>
+</html>

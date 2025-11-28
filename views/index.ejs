@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %> - Tienda de Tenis</title>
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+  <%- include('partials/navbar') %>
+  <%- include('partials/messages') %>
+  
+  <main class="container">
+    <div class="hero">
+      <h1>Encuentra los mejores tenis</h1>
+      <p>Las mejores marcas al mejor precio</p>
+    </div>
+    
+    <div class="productos-grid">
+      <% productos.forEach(producto => { %>
+        <div class="producto-card">
+          <div class="producto-imagen">
+            <img src="/images/productos/<%= producto.imagen %>" 
+                 alt="<%= producto.nombre %>"
+                 onerror="this.src='/images/productos/placeholder.png'">
+          </div>
+          <div class="producto-info">
+            <h3><%= producto.nombre %></h3>
+            <p class="producto-marca"><%= producto.marca %></p>
+            <p class="producto-talla">Talla: <%= producto.talla %></p>
+            <p class="producto-precio">$<%= parseFloat(producto.precio).toFixed(2) %></p>
+            
+            <div class="producto-actions">
+              <div class="cantidad-control">
+                <button onclick="decrementQuantity(<%= producto.id %>)">-</button>
+                <input type="number" 
+                       id="cantidad-<%= producto.id %>" 
+                       value="1" 
+                       min="1" 
+                       max="<%= producto.stock %>">
+                <button onclick="incrementQuantity(<%= producto.id %>)">+</button>
+              </div>
+              
+              <button class="btn-agregar" 
+                      onclick="agregarAlCarrito(<%= producto.id %>)">
+                Agregar al Carrito
+              </button>
+            </div>
+            
+            <p class="producto-stock">Stock disponible: <%= producto.stock %></p>
+          </div>
+        </div>
+      <% }) %>
+    </div>
+  </main>
+  
+  <%- include('partials/footer') %>
+  
+  <script src="/js/main.js"></script>
+</body>
+</html>
